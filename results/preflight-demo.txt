@@ -1,0 +1,68 @@
+$ python3 -m shipcheck preflight --repo ~/demo --offline
+# 30 Nov 2026, Ubuntu 22.04 with its own gh 2.4.0 and git 2.34.1, Claude Code 2.1.332.
+# ~/demo is a throwaway repository set up to show the findings: a gitleaks pre-commit hook,
+# a steward file, tests/fixtures/loose.yml as its policy, and a made-up AWS key in an uncommitted file.
+
+== This machine
+BLOCK gh 2.4.0 is too old for a watch
+      A watch needs gh 2.63 or later (with an older gh, no watch starts; before Claude Code 2.1.331 one
+      starts and can't push). Distribution packages lag: Ubuntu 22.04/24.04/26.04 ship gh
+      2.4.0/2.45.0/2.46.0 and Debian 12/13 ship 2.23.0/2.46.0, so install gh from GitHub's own package
+      repository (cli.github.com).
+      see https://code.claude.com/docs/en/ship-command-troubleshooting#a-tool-rule-or-hook-blocks-a-watch
+WARN  git 2.34.1 is older than 2.38
+      With git older than 2.38, Claude leaves merges of new commits to you, and no watch starts on GitLab,
+      Bitbucket or Azure DevOps.
+      see https://code.claude.com/docs/en/ship-command#prerequisites-for-%2Fship-and-%2Fsteward
+INFO  Your PreToolUse hook runs during a watch [user: ~/.claude/settings.json]
+      Your Claude Code hooks run without asking during a watch, and may run a file Claude has edited. They
+      don't see the gh and git commands Claude Code runs itself.
+OK    4 check(s) passed (-v lists them)
+
+== This checkout
+RISK  Your secret scanner won't see a watch's commits (gitleaks) [~/demo]
+      During a watch, Claude's fetches, merges, commits and pushes run as `git -c core.hooksPath=/dev/null
+      ...`, so these hooks don't run on them (/ship's own first commit and push still run them). hooks in
+      ~/demo/.git/hooks: pre-commit. Keep a server-side check: GitHub push protection, or a required CI
+      job that scans for secrets.
+      see https://code.claude.com/docs/en/ship-command#permission-rules-and-hooks-that-apply-to-%2Fship-and-%2Fsteward
+RISK  1 token-like value(s) in uncommitted changes [~/demo]
+      /ship looks for secrets by file name only, and a watch's commits skip your git hooks.
+      settings_local.py:1 AWS access key ID (AKIA…20 chars)
+      see https://code.claude.com/docs/en/ship-command#prerequisites-for-%2Fship-and-%2Fsteward
+RISK  The steward file tells Claude to merge or to turn on auto-merge [.claude/skills/steward/SKILL.md]
+      During a watch Claude follows this file from your checkout. Lines: 7: - When CI is green, turn on
+      auto-merge (squash).
+      see https://code.claude.com/docs/en/ship-command#save-instructions-for-watches-in-a-repository
+RISK  The author alone can meet this verdict [rule 1 (Everything: one person, and Claude approves.)]
+      The author fills one seat without approving, so seats: 1 needs nobody else. Write seats: [{ count:
+      1, from: [humans, "!pr/authors"] }] to ask for a person who isn't an author.
+      see https://code.claude.com/docs/en/approvals-policy#whether-a-pull-request’s-author-counts
+RISK  Claude can approve with no review [rule 1 (Everything: one person, and Claude approves.)]
+      claude: approves starts no Code Review by itself, and nothing on the way to this verdict waits for
+      claude/code_review, so Claude can approve a change that nothing has reviewed. Put the approves
+      verdict in an override on "claude/code_review = pass".
+      see https://code.claude.com/docs/en/approvals-setup#let-claude-approve-when-code-review-passes
+RISK  Nobody has to approve pull requests that bots open [rule 2 (Dependency bumps by bots need nobody.)]
+      seats: 0 asks nobody. A pull request that a bot wrote can merge with no person looking at it, and
+      this verdict is meant for exactly those. Ask for one person who isn't an author where that matters.
+      see https://code.claude.com/docs/en/approvals-github-rules#merges-without-human-review
+WARN  This policy stops automatic Code Reviews [.claude/approvals.yml]
+      Once a policy file is on the default branch, in observe mode too, automatic Code Reviews normally
+      stop on pull requests whose files all lie under it, unless a rule for those files names
+      claude/code_review. Add advisory: [claude/code_review] to the rule on "**".
+      see https://code.claude.com/docs/en/approvals#keep-automatic-code-reviews
+WARN  A change to this policy file can need only its author [.claude/approvals.yml]
+      The policy file is a protected file, which normally takes one person with write access, who can be
+      the pull request's author. Anthropic's starter policies add a rule on "**/.claude/**" with nested:
+      inherit and seats: 2.
+      see https://code.claude.com/docs/en/approvals-policy#protected-files
+INFO  This checkout has a steward skill file [.claude/skills/steward/SKILL.md]
+      During a watch Claude reads it and follows it as instructions (it can skip install and download
+      lines). Anyone who can merge to the repository can write it.
+INFO  The steward file runs a script from the repository [.claude/skills/steward/SKILL.md]
+      During a watch Claude follows this file from your checkout. Lines: 6: - Run `make test` before you
+      push a fix.
+OK    2 check(s) passed (-v lists them)
+
+Summary: 1 block, 6 risk, 3 warn, 3 info, 6 ok

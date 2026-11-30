@@ -1,0 +1,10 @@
+# A directory's own policy (services/billing/.claude/approvals.yml): paths start at services/billing/.
+version: 1
+nested: inherit
+rules:
+  - purpose: "Billing API changes take an owner who isn't an author."
+    paths: ["api/**"]
+    verdict:
+      claude: comments
+      seats: [{ count: 1, from: [acme/billing, "!pr/authors"] }]
+    advisory: ["claude/code_review(level=deep)"]

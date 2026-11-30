@@ -1,0 +1,19 @@
+version: 1
+locals:
+  owners: [acme/payments, "!pr/authors"]
+  owner_seat: { count: 1, from: "@owners" }
+  strict:
+    verdict: { claude: comments, seats: [{ count: 2, from: humans }, "@owner_seat"] }
+  passed: "claude/code_review = pass"
+  small: 40
+  billing: ["services/billing/**", "services/payments/**"]
+rules:
+  - purpose: "Payments and billing take two people, one an owner."
+    paths: "@billing"
+    use: ["@strict"]
+  - purpose: "Small reviewed changes elsewhere: Claude may approve beside one more person."
+    paths: ["**", "!@billing"]
+    verdict: { claude: comments, seats: 2 }
+    override:
+      - if: "@passed AND pr/diff_lines <= @small"
+        verdict: { claude: approves, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }

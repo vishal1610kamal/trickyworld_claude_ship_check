@@ -1,0 +1,9 @@
+version: 1
+rules:
+  - purpose: "Everything: one person, and Claude approves."
+    paths: ["**"]
+    verdict: { claude: approves, seats: 1 }
+  - purpose: "Dependency bumps by bots need nobody."
+    paths: ["package-lock.json", "**/go.sum"]
+    if: "ALL pr/authors = bots"
+    verdict: { claude: comments, seats: 0 }

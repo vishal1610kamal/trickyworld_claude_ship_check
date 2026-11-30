@@ -1,0 +1,15 @@
+version: 1
+rules:
+  - purpose: "Two seats; Claude can fill one once its review passes."
+    paths: ["**"]
+    verdict: { claude: comments, seats: 2 }
+    findings: { resolution: humans }
+    reuse: { seats: "claude/diff <= same_intent" }
+    override:
+      - if: "claude/code_review = pass"
+        verdict: { claude: approves, seats: [{ count: 2, from: everyone }] }
+      - if: "ANY pr/authors = [bot:renovate] AND repo/change_risk <= low"
+        verdict: { claude: comments, seats: 1 }
+  - purpose: "Owners for the API, who can be authors."
+    paths: ["api/**"]
+    verdict: { claude: comments, seats: [{ count: 1, from: [acme/api-owners] }] }

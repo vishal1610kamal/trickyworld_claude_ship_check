@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# your own reports: they can name private repositories and list your settings
+report.json
+survey-names*.json

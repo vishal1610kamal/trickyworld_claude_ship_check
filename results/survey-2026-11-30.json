@@ -1,0 +1,51 @@
+{
+ "date": "2026-11-30 06:16 UTC",
+ "approvals_files": {
+  "not-version-1": 1,
+  "not-a-policy-path": 4,
+  "root": 30,
+  "directory": 9
+ },
+ "root_policies": 30,
+ "root_policy_modes": {
+  "observe": 16,
+  "enforce": 14
+ },
+ "root_policy_findings": {
+  "STEERABLE": 25,
+  "AUTHOR_ALONE": 24,
+  "OBSERVE": 16,
+  "NO_PERSON": 12,
+  "POLICY_SELF": 7,
+  "MEMBER_ALONE": 6,
+  "REVIEWS_STOP": 3,
+  "UNCOVERED": 2,
+  "APPROVES_UNREVIEWED": 2,
+  "POLICY_REFUSED (not a version 1 policy)": 1,
+  "RESOLVE_OWN": 1
+ },
+ "claude_approvals_check_on_default_branch": {
+  "observe: not required": 16,
+  "enforce: required, Claude app source": 6,
+  "enforce: not required": 8
+ },
+ "steward_files": 221,
+ "steward_lines": {
+  "STEWARD_MERGE": 13,
+  "STEWARD_APPROVE": 0,
+  "STEWARD_PIPE_SHELL": 0,
+  "STEWARD_NO_VERIFY": 6,
+  "STEWARD_FORCE_PUSH": 28,
+  "STEWARD_INSTALL": 38,
+  "STEWARD_RUNS": 137
+ },
+ "note": "GitHub code search covers indexed default branches only: a sample, not a census.",
+ "corrections": [
+  "One repository's API read failed during this run and was counted as unreadable. Re-read by hand at 06:20 UTC, its default branch has rules but no required Claude Approvals check, so it is counted under 'enforce: not required', as it was in the run at 06:09 UTC. The survey now retries such a read once."
+ ],
+ "hand_check": {
+  "steward_merge_flagged": 13,
+  "steward_merge_confirmed": 12,
+  "note": "Read by hand: 12 flagged files tell Claude to merge or turn on auto-merge; 1 describes a CI job."
+ }
+}

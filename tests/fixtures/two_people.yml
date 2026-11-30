@@ -1,0 +1,15 @@
+# Enforced: every change takes the author and one more person; .claude/ takes the author and two more.
+version: 1
+rules:
+  - purpose: "A change takes two people."
+    paths: ["**"]
+    verdict: { claude: comments, seats: 2 }
+    advisory: [claude/code_review]
+  - purpose: "Review rules take three people, none of them an author for two of the seats."
+    paths: ["**/.claude/**", "**/REVIEW.md"]
+    nested: inherit
+    verdict:
+      claude: comments
+      seats:
+        - { count: 2, from: [humans, "!pr/authors"] }
+        - { count: 1, from: humans }
